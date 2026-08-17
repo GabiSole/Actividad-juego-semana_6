@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semana 6 · Actividades interactivas IACC</title>
+<style>
+:root{
+  --iacc:#00703C;
+  --iacc-dark:#005C30;
+  --iacc-mid:#009A4E;
+  --iacc-lime:#78BE20;
+  --ink:#163127;
+  --muted:#62736b;
+  --bg:#f4f8f5;
+  --card:#ffffff;
+  --line:#dce8e1;
+  --ok:#0a7a43;
+  --bad:#b42318;
+  --warn:#9a6700;
+  --shadow:0 14px 40px rgba(0,92,48,.12);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 5%, rgba(120,190,32,.11), transparent 26rem),
+    linear-gradient(180deg,#fff 0,#f4f8f5 28rem);
+  color:var(--ink);
+  font-family:"DM Sans",Inter,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+h1,h2,h3,.brand,.activity-number,.nav-pill{font-family:"Syne","DM Sans",Arial,sans-serif}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{max-width:1180px;margin:auto;padding:12px 18px 10px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--iacc-dark)}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:#fff;background:linear-gradient(135deg,var(--iacc),var(--iacc-lime));
+  box-shadow:0 8px 18px rgba(0,112,60,.2)
+}
+.brand small{font-family:"DM Sans",Arial,sans-serif;color:var(--muted);font-weight:600}
+.progress-wrap{min-width:240px;flex:1;max-width:480px}
+.progress-label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:5px}
+.progress-track{height:8px;background:#e6efe9;border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--iacc),var(--iacc-lime));transition:width .35s ease}
+.nav-scroll{overflow-x:auto;padding:10px 0 0;scrollbar-width:thin}
+.nav-list{display:flex;gap:7px;min-width:max-content}
+.nav-pill{
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+  width:34px;height:34px;border-radius:11px;font-weight:800;
+  transition:.2s
+}
+.nav-pill.active{background:var(--iacc);border-color:var(--iacc);color:#fff;transform:translateY(-1px)}
+.nav-pill.done{background:#e9f6ed;border-color:#b9dec4;color:var(--iacc-dark)}
+main{max-width:1040px;margin:0 auto;padding:34px 18px 120px}
+.hero{
+  background:linear-gradient(135deg,var(--iacc-dark),var(--iacc));
+  color:#fff;border-radius:28px;padding:28px;
+  box-shadow:var(--shadow);margin-bottom:24px;position:relative;overflow:hidden
+}
+.hero:after{
+  content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+  right:-70px;top:-90px;background:rgba(120,190,32,.34)
+}
+.hero h1{font-size:clamp(1.7rem,4vw,2.7rem);margin:.25rem 0 .65rem;max-width:760px}
+.hero p{margin:0;max-width:720px;color:#e9f7ef;line-height:1.55}
+.kicker{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#c8f0d2}
+.activity{display:none}
+.activity.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:26px
+}
+.activity-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.activity-number{
+  flex:0 0 46px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  background:#eaf7ee;color:var(--iacc-dark);font-weight:900;font-size:1.1rem
+}
+.activity-head h2{margin:1px 0 4px;font-size:clamp(1.35rem,3vw,1.9rem)}
+.activity-head p{margin:0;color:var(--muted);line-height:1.45}
+.section-title{font-weight:800;margin:18px 0 10px}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:14px;display:none;line-height:1.45}
+.feedback.show{display:block}
+.feedback.ok{background:#e9f7ef;color:#075c34;border:1px solid #b8dec5}
+.feedback.bad{background:#fff0ee;color:#8c1c13;border:1px solid #efc1bb}
+.feedback.info{background:#f0f6f2;color:#315c48;border:1px solid #d1e2d8}
+.btn{
+  border:0;border-radius:14px;padding:11px 16px;font-weight:800;
+  background:var(--iacc);color:#fff;box-shadow:0 8px 18px rgba(0,112,60,.16)
+}
+.btn:hover{background:var(--iacc-dark)}
+.btn.secondary{background:#fff;color:var(--iacc-dark);border:1px solid #b8d7c4;box-shadow:none}
+.btn.ghost{background:#eef6f1;color:var(--iacc-dark);box-shadow:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.option{
+  border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;
+  color:var(--ink);font-weight:700;text-align:left
+}
+.option:hover{border-color:#9bc9ad;background:#f7fbf8}
+.option.correct{border-color:#6cc58d;background:#ecf8f0;color:#076238}
+.option.wrong{border-color:#e5a7a1;background:#fff1ef;color:#95251c}
+
+/* Roulette */
+.roulette-wrap{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:28px;align-items:center}
+.wheel-box{position:relative;display:grid;place-items:center}
+.pointer{
+  position:absolute;top:-9px;z-index:3;width:0;height:0;
+  border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid var(--iacc-dark)
+}
+.wheel{
+  width:min(78vw,330px);aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(
+    var(--iacc) 0 60deg,
+    var(--iacc-lime) 60deg 120deg,
+    var(--iacc-mid) 120deg 180deg,
+    #2d8d5d 180deg 240deg,
+    #5fae37 240deg 300deg,
+    var(--iacc-dark) 300deg 360deg
+  );
+  border:10px solid #fff;box-shadow:0 15px 35px rgba(0,92,48,.22);
+  transition:transform 1.8s cubic-bezier(.18,.78,.22,1);
+  position:relative
+}
+.wheel:after{content:"";position:absolute;inset:37%;border-radius:50%;background:#fff;border:6px solid #e8f1eb}
+.legend{display:grid;gap:8px;margin-top:12px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--iacc)}
+
+/* True false */
+.tf-item{padding:15px 0;border-bottom:1px solid var(--line)}
+.tf-item:last-child{border-bottom:0}
+.tf-item p{margin:0 0 10px;font-weight:700;line-height:1.45}
+.tf-actions{display:flex;gap:8px}
+
+/* Drag and drop */
+.drag-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.drag-pool,.drop-zone{border:1px dashed #9cc5aa;border-radius:17px;padding:14px;min-height:120px;background:#f8fbf9}
+.drag-item{padding:11px 12px;border:1px solid #cfe1d5;background:#fff;border-radius:12px;margin:8px 0;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.drag-item.dragging{opacity:.45}
+.drop-zone h4{margin:0 0 8px;color:var(--iacc-dark)}
+.drop-zone.correct-zone{border-style:solid}
+.drop-zone .drag-item{cursor:grab}
+
+/* Word search */
+.word-layout{display:grid;grid-template-columns:auto 220px;gap:22px;align-items:start}
+.word-grid{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;max-width:560px;user-select:none;touch-action:none}
+.letter{
+  aspect-ratio:1;display:grid;place-items:center;border:1px solid #dbe8df;border-radius:7px;
+  font-weight:900;background:#fff;font-size:clamp(.64rem,2vw,.92rem)
+}
+.letter.selecting{background:#dff1e6;border-color:#7bb893}
+.letter.found{background:var(--iacc);border-color:var(--iacc);color:#fff}
+.word-list{display:grid;gap:7px}
+.word-chip{padding:8px 10px;border-radius:10px;background:#eef6f1;font-weight:800;font-size:.9rem}
+.word-chip.found{text-decoration:line-through;opacity:.55}
+
+/* Complete */
+.sentence{padding:13px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.sentence:last-child{border-bottom:0}
+.blank-input{
+  border:0;border-bottom:2px solid #9fc4ad;background:#f6faf7;padding:7px 9px;border-radius:8px 8px 0 0;
+  min-width:180px;color:var(--ink);font-weight:700
+}
+
+/* Memory */
+.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mem-card{min-height:112px;border:0;border-radius:14px;perspective:900px;background:transparent;padding:0}
+.mem-inner{position:relative;width:100%;height:100%;min-height:112px;transition:transform .45s;transform-style:preserve-3d}
+.mem-card.flipped .mem-inner,.mem-card.matched .mem-inner{transform:rotateY(180deg)}
+.mem-face{
+  position:absolute;inset:0;display:grid;place-items:center;padding:10px;border-radius:14px;
+  backface-visibility:hidden;text-align:center;font-weight:800;border:1px solid var(--line)
+}
+.mem-front{background:linear-gradient(145deg,var(--iacc),var(--iacc-dark));color:#fff;font-size:1.5rem}
+.mem-back{background:#fff;color:var(--ink);transform:rotateY(180deg);font-size:.86rem;line-height:1.25}
+.mem-card.matched .mem-back{background:#e9f7ef;border-color:#91cda6}
+
+/* Sort */
+.sort-list{display:grid;gap:9px;max-width:700px}
+.sort-item{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff
+}
+.sort-item .handle{font-size:1.15rem;color:var(--muted);cursor:grab}
+.sort-item button{margin-left:auto;border:0;background:#eef6f1;color:var(--iacc-dark);border-radius:9px;padding:6px 9px;font-weight:800}
+
+/* Guess */
+.guess-box{border:1px solid var(--line);border-radius:18px;padding:20px;background:#f8fbf9}
+.clues{display:grid;gap:8px;margin:14px 0}
+.clue{padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.guess-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+
+/* Quiz */
+.quiz-top{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.timer{font-family:"Syne",sans-serif;font-size:1.25rem;font-weight:900;color:var(--iacc-dark)}
+.timer-track{height:9px;background:#e6efe9;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.timer-bar{height:100%;width:100%;background:var(--iacc-lime);transition:width .2s linear}
+.quiz-q{font-weight:800;font-size:1.1rem;line-height:1.45;margin:0 0 14px}
+
+/* footer controls */
+.controls{
+  position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(255,255,255,.97);
+  border-top:1px solid var(--line);backdrop-filter:blur(10px)
+}
+.controls-inner{max-width:1040px;margin:auto;padding:12px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.step-label{font-size:.88rem;color:var(--muted);font-weight:700}
+.complete-banner{display:none;margin-top:18px;padding:16px;border-radius:15px;background:#e9f7ef;border:1px solid #acd6b9;color:#075c34;font-weight:800}
+.complete-banner.show{display:block}
+
+@media (max-width:780px){
+  .brand-row{align-items:flex-start}
+  .progress-wrap{max-width:none;min-width:140px}
+  .hero{padding:22px}
+  .card{padding:18px}
+  .roulette-wrap,.drag-layout,.word-layout{grid-template-columns:1fr}
+  .word-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .memory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .guess-options{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){
+  .brand small{display:none}
+  .progress-label span:first-child{display:none}
+  .grid2,.grid3,.guess-options{grid-template-columns:1fr}
+  .memory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls-inner{padding:10px 12px}
+  .step-label{display:none}
+  .btn{padding:10px 13px}
+  .word-grid{gap:2px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">I</div>
+        <div>Semana 6 <small>· Herramientas para la Comunicación Social</small></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progreso general</span><strong id="progressText">0%</strong></div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+    </div>
+    <nav class="nav-scroll" aria-label="Navegación de actividades">
+      <div class="nav-list" id="navList"></div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="kicker">Unidad 3 · Semana 6</div>
+    <h1>9 actividades interactivas de repaso</h1>
+    <p>Avanza en secuencia, recibe retroalimentación inmediata y refuerza conceptos de cultura organizacional, empleabilidad y comunicación.</p>
+  </section>
+
+  <section class="activity active" data-index="0">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">01</div>
+        <div><h2>Ruleta de conceptos</h2><p>Gira la ruleta y repasa las seis capacidades transversales de empleabilidad.</p></div>
+      </div>
+      <div class="roulette-wrap">
+        <div class="wheel-box">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheel" aria-label="Ruleta"></div>
+        </div>
+        <div>
+          <button class="btn" id="spinBtn">Girar ruleta</button>
+          <div class="feedback info" id="rouletteFeedback"></div>
+          <div class="legend" id="rouletteLegend"></div>
+        </div>
+      </div>
+      <div class="complete-banner" id="done0">✓ Actividad completada. Puedes avanzar.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="1">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">02</div>
+        <div><h2>Verdadero o falso</h2><p>Decide si cada afirmación es correcta. La retroalimentación aparece de inmediato.</p></div>
+      </div>
+      <div id="tfContainer"></div>
+      <div class="complete-banner" id="done1">✓ Has respondido las cinco afirmaciones.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="2">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">03</div>
+        <div><h2>Arrastra y clasifica</h2><p>Ubica cada situación laboral según el tipo de barrera comunicacional.</p></div>
+      </div>
+      <div class="drag-layout">
+        <div>
+          <h3 class="section-title">Situaciones</h3>
+          <div class="drag-pool" id="dragPool"></div>
+        </div>
+        <div>
+          <h3 class="section-title">Barreras</h3>
+          <div id="dropZones"></div>
+        </div>
+      </div>
+      <button class="btn" id="checkDrag" style="margin-top:14px">Comprobar clasificación</button>
+      <div class="feedback" id="dragFeedback"></div>
+      <div class="complete-banner" id="done2">✓ Clasificación completada.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="3">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">04</div>
+        <div><h2>Sopa de letras</h2><p>Arrastra desde la primera hasta la última letra de cada palabra. Se aceptan líneas horizontales, verticales y diagonales.</p></div>
+      </div>
+      <div class="word-layout">
+        <div class="word-grid" id="wordGrid" aria-label="Sopa de letras"></div>
+        <div class="word-list" id="wordList"></div>
+      </div>
+      <div class="feedback info show">Busca: EMPATIA, ASERTIVIDAD, ESCUCHA, DIALOGO, AGENCIA, BARRERA y SEMANTICA.</div>
+      <div class="complete-banner" id="done3">✓ Encontraste todos los términos.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="4">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">05</div>
+        <div><h2>Completar la oración</h2><p>Escribe el concepto que completa correctamente cada idea.</p></div>
+      </div>
+      <div id="sentenceContainer"></div>
+      <button class="btn" id="checkSentences" style="margin-top:14px">Revisar respuestas</button>
+      <div class="feedback" id="sentenceFeedback"></div>
+      <div class="complete-banner" id="done4">✓ Oraciones completadas correctamente.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="5">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">06</div>
+        <div><h2>Memory: concepto ↔ definición</h2><p>Encuentra los seis pares. Cada concepto tiene una definición asociada.</p></div>
+      </div>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <div class="feedback info show" id="memoryInfo">Pares encontrados: 0 de 6.</div>
+      <div class="complete-banner" id="done5">✓ ¡Memoria completada!</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="6">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">07</div>
+        <div><h2>Ordenar pasos</h2><p>Organiza la estructura comunicacional en la secuencia indicada.</p></div>
+      </div>
+      <div class="sort-list" id="sortList"></div>
+      <button class="btn" id="checkSort" style="margin-top:14px">Comprobar orden</button>
+      <div class="feedback" id="sortFeedback"></div>
+      <div class="complete-banner" id="done6">✓ Secuencia correcta.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="7">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">08</div>
+        <div><h2>Adivina el concepto</h2><p>Descubre cada término usando pistas progresivas. Puedes revelar pistas una a una.</p></div>
+      </div>
+      <div class="guess-box">
+        <div id="guessCounter" class="kicker" style="color:var(--iacc-dark)">Concepto 1 de 6</div>
+        <div class="clues" id="clues"></div>
+        <button class="btn ghost" id="moreClue">Mostrar otra pista</button>
+        <div class="guess-options" id="guessOptions" style="margin-top:14px"></div>
+        <div class="feedback" id="guessFeedback"></div>
+      </div>
+      <div class="complete-banner" id="done7">✓ Adivinaste los seis conceptos.</div>
+    </div>
+  </section>
+
+  <section class="activity" data-index="8">
+    <div class="card">
+      <div class="activity-head">
+        <div class="activity-number">09</div>
+        <div><h2>Quiz contrarreloj</h2><p>Cinco preguntas, 20 segundos por pregunta. Elige antes de que termine el tiempo.</p></div>
+      </div>
+      <div id="quizStart">
+        <p>Cuando estés listo/a, inicia el desafío. El temporizador comienza de inmediato.</p>
+        <button class="btn" id="startQuiz">Iniciar quiz</button>
+      </div>
+      <div id="quizArea" style="display:none">
+        <div class="quiz-top">
+          <strong id="quizCount">Pregunta 1 de 5</strong>
+          <div class="timer"><span id="timeLeft">20</span>s</div>
+        </div>
+        <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
+        <p class="quiz-q" id="quizQuestion"></p>
+        <div class="grid2" id="quizOptions"></div>
+        <div class="feedback" id="quizFeedback"></div>
+      </div>
+      <div class="complete-banner" id="done8"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="controls">
+  <div class="controls-inner">
+    <button class="btn secondary" id="prevBtn">← Anterior</button>
+    <div class="step-label" id="stepLabel">Actividad 1 de 9</div>
+    <button class="btn" id="nextBtn" disabled>Siguiente →</button>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const total = 9;
+let current = 0;
+const completed = Array(total).fill(false);
+const activities = [...document.querySelectorAll(".activity")];
+const navList = document.getElementById("navList");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const stepLabel = document.getElementById("stepLabel");
+
+for(let i=0;i<total;i++){
+  const b=document.createElement("button");
+  b.className="nav-pill";
+  b.textContent=String(i+1).padStart(2,"0");
+  b.title=`Actividad ${i+1}`;
+  b.addEventListener("click",()=>{ if(i<=current || completed[i-1]) goTo(i); });
+  navList.appendChild(b);
+}
+
+function markComplete(i){
+  completed[i]=true;
+  document.getElementById(`done${i}`).classList.add("show");
+  updateUI();
+}
+function updateUI(){
+  activities.forEach((a,i)=>a.classList.toggle("active",i===current));
+  [...navList.children].forEach((b,i)=>{
+    b.classList.toggle("active",i===current);
+    b.classList.toggle("done",completed[i]);
+    b.disabled = i>current && !completed[i-1];
+  });
+  const doneCount=completed.filter(Boolean).length;
+  const pct=Math.round(doneCount/total*100);
+  progressBar.style.width=pct+"%";
+  progressText.textContent=pct+"%";
+  stepLabel.textContent=`Actividad ${current+1} de ${total}`;
+  prevBtn.disabled=current===0;
+  nextBtn.disabled=!completed[current] || current===total-1;
+  nextBtn.textContent=current===total-1?"Finalizado":"Siguiente →";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function goTo(i){
+  if(i<0||i>=total)return;
+  if(i>current && !completed[current])return;
+  current=i; updateUI();
+}
+prevBtn.addEventListener("click",()=>goTo(current-1));
+nextBtn.addEventListener("click",()=>goTo(current+1));
+
+/* 1. Ruleta */
+const capacities=[
+  {n:"Comunicación efectiva",d:"Implica escucha activa, claridad, empatía y diálogo asertivo para construir comprensión mutua."},
+  {n:"Resolución de problemas",d:"Aborda los problemas como oportunidades de mejora mediante flexibilidad, cooperación, diversidad y habilidades relacionales."},
+  {n:"Manejo de TIC",d:"Usa tecnologías e IA para aportar datos, automatizar tareas y apoyar decisiones, manteniendo criterio y supervisión humana."},
+  {n:"Trabajo colaborativo",d:"Integra perfiles diversos, interdisciplinariedad, inteligencia colectiva y modelos horizontales para co-crear soluciones."},
+  {n:"Pensamiento crítico",d:"Permite evaluar argumentos, detectar sesgos, filtrar información y fundamentar decisiones responsables."},
+  {n:"Gestión de información y conocimiento",d:"Transforma datos en saber útil: seleccionar lo pertinente, relacionarlo con lo conocido y aplicarlo a una acción."}
+];
+const legend=document.getElementById("rouletteLegend");
+capacities.forEach((c,i)=>{
+  const d=document.createElement("div");d.innerHTML=`<span class="dot" style="opacity:${1-i*.08}"></span><span>${c.n}</span>`;legend.appendChild(d)
+});
+let wheelTurns=0;
+document.getElementById("spinBtn").addEventListener("click",()=>{
+  const idx=Math.floor(Math.random()*capacities.length);
+  const segment=360/capacities.length;
+  const target=360*4 + (360-(idx*segment+segment/2));
+  wheelTurns+=target;
+  document.getElementById("wheel").style.transform=`rotate(${wheelTurns}deg)`;
+  setTimeout(()=>{
+    const f=document.getElementById("rouletteFeedback");
+    f.className="feedback info show";
+    f.innerHTML=`<strong>${capacities[idx].n}</strong><br>${capacities[idx].d}`;
+    markComplete(0);
+  },1500);
+});
+
+/* 2. V/F */
+const tfData=[
+  {q:"La comunicación efectiva consiste únicamente en transmitir datos con rapidez.",a:false,f:"La comunicación efectiva también exige escucha activa, empatía, asertividad, claridad y diálogo bidireccional."},
+  {q:"Las capacidades sello y de empleabilidad se vinculan con buenas prácticas de equidad de género e inclusión.",a:true,f:"Correcto. Los recursos presentan estas capacidades como base de prácticas inclusivas y de equidad en el contexto laboral."},
+  {q:"Las estructuras plásticas favorecen la flexibilidad interna para reformularse rápidamente.",a:true,f:"Correcto. La flexibilidad y los modelos más horizontales apoyan la cooperación y la resolución colaborativa de problemas."},
+  {q:"La inteligencia artificial debe sustituir el criterio humano para acelerar las decisiones estratégicas.",a:false,f:"Las TIC y la IA pueden apoyar decisiones y automatizar tareas, pero requieren criterio, regulación ética y supervisión humana."},
+  {q:"Un uso responsable de IA en selección laboral requiere revisar sesgos y priorizar criterios éticos de equidad.",a:true,f:"Correcto. Ante sesgos históricos, el material propone suspender, auditar y aplicar supervisión humana prioritaria."}
+];
+const tfC=document.getElementById("tfContainer");
+let tfAnswered=0;
+tfData.forEach((x,i)=>{
+  const wrap=document.createElement("div");wrap.className="tf-item";
+  wrap.innerHTML=`<p>${i+1}. ${x.q}</p><div class="tf-actions"><button class="option" data-val="true">Verdadero</button><button class="option" data-val="false">Falso</button></div><div class="feedback"></div>`;
+  const buttons=[...wrap.querySelectorAll("button")], fb=wrap.querySelector(".feedback");
+  buttons.forEach(btn=>btn.addEventListener("click",()=>{
+    if(wrap.dataset.done)return;
+    wrap.dataset.done="1";tfAnswered++;
+    const val=btn.dataset.val==="true";
+    btn.classList.add(val===x.a?"correct":"wrong");
+    buttons.find(b=>b!==btn).disabled=true;
+    fb.className="feedback show "+(val===x.a?"ok":"bad");
+    fb.innerHTML=(val===x.a?"✓ ":"✗ ")+x.f;
+    if(tfAnswered===tfData.length)markComplete(1);
+  }));
+  tfC.appendChild(wrap);
+});
+
+/* 3. Drag */
+const dragData=[
+  ["En una videollamada, el audio se corta y parte del equipo no logra oír las instrucciones.","fisica"],
+  ["Una presentación usa siglas técnicas que varias personas interpretan de forma diferente.","semantica"],
+  ["Una integrante evita opinar porque teme que sus ideas sean ridiculizadas por el grupo.","psicosocial"],
+  ["El ruido de maquinaria impide escuchar con claridad una indicación de seguridad.","fisica"],
+  ["Un correo utiliza expresiones ambiguas y el equipo entiende instrucciones distintas.","semantica"],
+  ["La desconfianza entre dos áreas hace que eviten dialogar y compartir información.","psicosocial"]
+];
+const zones=[
+  ["fisica","Barrera física"],
+  ["semantica","Barrera semántica"],
+  ["psicosocial","Barrera psicosocial"]
+];
+const pool=document.getElementById("dragPool"), dz=document.getElementById("dropZones");
+dragData.forEach((x,i)=>{
+  const el=document.createElement("div");el.className="drag-item";el.draggable=true;el.id="drag"+i;el.dataset.answer=x[1];el.textContent=x[0];
+  addDragHandlers(el);pool.appendChild(el);
+});
+zones.forEach(z=>{
+  const box=document.createElement("div");box.className="drop-zone";box.dataset.zone=z[0];box.innerHTML=`<h4>${z[1]}</h4>`;
+  box.addEventListener("dragover",e=>e.preventDefault());
+  box.addEventListener("drop",e=>{e.preventDefault(); const id=e.dataTransfer.getData("text/plain"); const el=document.getElementById(id); if(el)box.appendChild(el);});
+  dz.appendChild(box);
+});
+function addDragHandlers(el){
+  el.addEventListener("dragstart",e=>{el.classList.add("dragging");e.dataTransfer.setData("text/plain",el.id)});
+  el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+  el.addEventListener("click",()=>{
+    const target=[...document.querySelectorAll(".drop-zone")].find(z=>z.dataset.zone===el.dataset.answer);
+    if(target)target.appendChild(el);
+  });
+}
+document.getElementById("checkDrag").addEventListener("click",()=>{
+  let good=0,placed=0;
+  document.querySelectorAll(".drag-item").forEach(el=>{
+    const parent=el.parentElement;
+    el.style.borderColor="";
+    if(parent.classList.contains("drop-zone")){
+      placed++;
+      if(parent.dataset.zone===el.dataset.answer){good++;el.style.borderColor="#6cc58d"} else el.style.borderColor="#e5a7a1";
+    }
+  });
+  const fb=document.getElementById("dragFeedback");
+  if(placed<dragData.length){
+    fb.className="feedback bad show";fb.textContent="Ubica las seis situaciones en una categoría antes de comprobar.";
+  }else if(good===dragData.length){
+    fb.className="feedback ok show";fb.textContent="✓ Correcto. Clasificaste adecuadamente las seis situaciones.";markComplete(2);
+  }else{
+    fb.className="feedback bad show";fb.textContent=`Tienes ${good} de ${dragData.length} correctas. Revisa las tarjetas marcadas y vuelve a intentarlo.`;
+  }
+});
+
+/* 4. Word search */
+const WORDS=["EMPATIA","ASERTIVIDAD","ESCUCHA","DIALOGO","AGENCIA","BARRERA","SEMANTICA"];
+const N=13;
+const grid=Array.from({length:N},()=>Array(N).fill(""));
+const placements=[
+  ["EMPATIA",0,0,0,1],
+  ["ASERTIVIDAD",2,1,1,0],
+  ["ESCUCHA",4,3,1,1],
+  ["DIALOGO",11,0,0,1],
+  ["AGENCIA",0,12,1,0],
+  ["BARRERA",6,12,0,-1],
+  ["SEMANTICA",12,12,0,-1]
+];
+const answerSets={};
+placements.forEach(([w,r,c,dr,dc])=>{
+  const coords=[];
+  [...w].forEach((ch,k)=>{grid[r+dr*k][c+dc*k]=ch;coords.push(`${r+dr*k},${c+dc*k}`)});
+  answerSets[w]=coords;
+});
+let seed=17;
+function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+const alphabet="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!grid[r][c])grid[r][c]=alphabet[Math.floor(rnd()*alphabet.length)];
+const wordGrid=document.getElementById("wordGrid");
+for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+  const cell=document.createElement("div");cell.className="letter";cell.textContent=grid[r][c];cell.dataset.r=r;cell.dataset.c=c;wordGrid.appendChild(cell);
+}
+const wl=document.getElementById("wordList");
+WORDS.forEach(w=>{const x=document.createElement("div");x.className="word-chip";x.id="chip-"+w;x.textContent=w;wl.appendChild(x)});
+let selecting=false,startCell=null,currentSelection=[];
+function cellAt(r,c){return wordGrid.children[r*N+c]}
+function clearSelecting(){document.querySelectorAll(".letter.selecting").forEach(x=>x.classList.remove("selecting"));currentSelection=[]}
+function lineCoords(a,b){
+  const r1=+a.dataset.r,c1=+a.dataset.c,r2=+b.dataset.r,c2=+b.dataset.c;
+  const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1);
+  const len=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));
+  if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return [];
+  return Array.from({length:len+1},(_,k)=>`${r1+dr*k},${c1+dc*k}`);
+}
+function updateSelection(end){
+  clearSelecting();
+  if(!startCell)return;
+  currentSelection=lineCoords(startCell,end);
+  currentSelection.forEach(s=>{const [r,c]=s.split(",").map(Number);cellAt(r,c).classList.add("selecting")});
+}
+function finishSelection(){
+  if(!selecting)return;
+  selecting=false;
+  const key=currentSelection.join("|"), rev=[...currentSelection].reverse().join("|");
+  let found=null;
+  for(const w of WORDS){
+    const target=answerSets[w].join("|");
+    if(key===target||rev===target){found=w;break}
+  }
+  if(found){
+    answerSets[found].forEach(s=>{const [r,c]=s.split(",").map(Number);cellAt(r,c).classList.add("found")});
+    document.getElementById("chip-"+found).classList.add("found");
+  }
+  clearSelecting();startCell=null;
+  if(WORDS.every(w=>document.getElementById("chip-"+w).classList.contains("found")))markComplete(3);
+}
+wordGrid.addEventListener("pointerdown",e=>{
+  if(!e.target.classList.contains("letter"))return;
+  selecting=true;startCell=e.target;wordGrid.setPointerCapture(e.pointerId);updateSelection(e.target);
+});
+wordGrid.addEventListener("pointermove",e=>{
+  if(!selecting)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  if(el&&el.classList.contains("letter")&&wordGrid.contains(el))updateSelection(el);
+});
+wordGrid.addEventListener("pointerup",finishSelection);
+wordGrid.addEventListener("pointercancel",finishSelection);
+
+/* 5. Complete */
+const sentences=[
+  {before:"La ",after:" permite organizar de manera autónoma el tiempo, la comunicación y los recursos de aprendizaje.",a:["autogestion","autogestión"]},
+  {before:"El enfoque crítico asociado a ",after:" invita a observar cómo las relaciones de poder pueden reproducir desigualdades de género.",a:["segato"]},
+  {before:"La ",after:" permite expresar opiniones de manera clara y respetuosa, sin agredir ni someterse.",a:["asertividad"]},
+  {before:"En una exposición oral, una ",after:" clara ayuda a organizar apertura, desarrollo y cierre.",a:["estructura comunicacional","estructura","estructura oral"]},
+  {before:"El uso responsable de tecnologías e IA debe mantener un ",after:" que priorice ética, equidad y supervisión humana.",a:["compromiso etico","compromiso ético","compromiso ético y social"]}
+];
+const sc=document.getElementById("sentenceContainer");
+sentences.forEach((s,i)=>{
+  const d=document.createElement("div");d.className="sentence";
+  d.innerHTML=`${i+1}. ${s.before}<input class="blank-input" id="sent${i}" aria-label="Respuesta ${i+1}">${s.after}`;
+  sc.appendChild(d);
+});
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+document.getElementById("checkSentences").addEventListener("click",()=>{
+  let good=0;
+  sentences.forEach((s,i)=>{
+    const inp=document.getElementById("sent"+i),v=norm(inp.value),ok=s.a.map(norm).includes(v);
+    inp.style.borderBottomColor=ok?"#0a7a43":"#b42318";if(ok)good++;
+  });
+  const f=document.getElementById("sentenceFeedback");
+  if(good===sentences.length){f.className="feedback ok show";f.textContent="✓ Todas las oraciones están correctas.";markComplete(4)}
+  else{f.className="feedback bad show";f.textContent=`Tienes ${good} de ${sentences.length} respuestas correctas. Revisa las líneas marcadas.`}
+});
+
+/* 6. Memory */
+const pairs=[
+  ["Comunicación efectiva","Escuchar activamente y expresar ideas con claridad, empatía y asertividad."],
+  ["Autogestión","Organizar de manera autónoma tiempos, prioridades, comunicación y recursos."],
+  ["Parafraseo","Reformular con palabras propias lo escuchado para verificar comprensión."],
+  ["Autoridad comunicacional","Influencia que adquiere una voz cuando es reconocida como válida y legítima en una interacción."],
+  ["Invisibilización","Omisión o falta de reconocimiento de personas, experiencias o aportes dentro de una comunicación."],
+  ["Asertividad","Expresar opiniones con claridad y respeto, sin agredir ni someterse."]
+];
+let memoryCards=[];
+pairs.forEach((p,i)=>{
+  memoryCards.push({pair:i,text:p[0],type:"concepto"});
+  memoryCards.push({pair:i,text:p[1],type:"definicion"});
+});
+for(let i=memoryCards.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[memoryCards[i],memoryCards[j]]=[memoryCards[j],memoryCards[i]]}
+const mg=document.getElementById("memoryGrid");
+let first=null,lock=false,matches=0;
+memoryCards.forEach((m,i)=>{
+  const b=document.createElement("button");b.className="mem-card";b.dataset.pair=m.pair;
+  b.innerHTML=`<div class="mem-inner"><div class="mem-face mem-front">?</div><div class="mem-face mem-back">${m.text}</div></div>`;
+  b.addEventListener("click",()=>{
+    if(lock||b.classList.contains("matched")||b===first)return;
+    b.classList.add("flipped");
+    if(!first){first=b;return}
+    if(first.dataset.pair===b.dataset.pair){
+      first.classList.add("matched");b.classList.add("matched");matches++;first=null;
+      document.getElementById("memoryInfo").textContent=`Pares encontrados: ${matches} de 6.`;
+      if(matches===6)markComplete(5);
+    }else{
+      lock=true;setTimeout(()=>{first.classList.remove("flipped");b.classList.remove("flipped");first=null;lock=false},850)
+    }
+  });
+  mg.appendChild(b);
+});
+
+/* 7. Sort */
+const order=["Apertura","Desarrollo","Cierre","Diálogo","Retroalimentación"];
+let sortItems=["Cierre","Apertura","Retroalimentación","Desarrollo","Diálogo"];
+const sl=document.getElementById("sortList");
+function renderSort(){
+  sl.innerHTML="";
+  sortItems.forEach((x,i)=>{
+    const d=document.createElement("div");d.className="sort-item";
+    d.innerHTML=`<span class="handle">↕</span><strong>${x}</strong><button data-dir="-1" title="Subir">↑</button><button data-dir="1" title="Bajar">↓</button>`;
+    d.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{
+      const j=i+Number(btn.dataset.dir);if(j<0||j>=sortItems.length)return;
+      [sortItems[i],sortItems[j]]=[sortItems[j],sortItems[i]];renderSort();
+    }));
+    sl.appendChild(d);
+  });
+}
+renderSort();
+document.getElementById("checkSort").addEventListener("click",()=>{
+  const ok=order.every((x,i)=>sortItems[i]===x),f=document.getElementById("sortFeedback");
+  if(ok){f.className="feedback ok show";f.textContent="✓ Orden correcto: apertura → desarrollo → cierre → diálogo → retroalimentación.";markComplete(6)}
+  else{f.className="feedback bad show";f.textContent="El orden aún no coincide. Revisa la secuencia y vuelve a intentarlo."}
+});
+
+/* 8. Guess */
+const guesses=[
+  {a:"Empatía",c:["Me ayuda a comprender la perspectiva de otra persona.","Implica ponerse en el lugar de la contraparte.","Es un componente de la comunicación efectiva."]},
+  {a:"Asertividad",c:["No es agresividad ni sumisión.","Permite expresar opiniones con claridad y respeto.","Favorece el diálogo profesional."]},
+  {a:"Parafraseo",c:["Se usa durante la escucha activa.","Reformula lo que otra persona dijo.","Permite comprobar si comprendimos correctamente."]},
+  {a:"Semántica",c:["Se relaciona con el significado de las palabras.","Puede provocar malentendidos cuando un término se interpreta de manera distinta.","Da nombre a una barrera vinculada al lenguaje y los significados."]},
+  {a:"Diálogo",c:["Requiere intercambio entre las partes.","Puede ser horizontal y bidireccional.","Sostiene comprensión mutua y cooperación."]},
+  {a:"Agencia",c:["Se vincula con capacidad de actuar y decidir.","Supone no delegar por completo el criterio propio.","En entornos tecnológicos, recuerda la importancia de mantener decisión humana."]}
+];
+const allGuessWords=guesses.map(g=>g.a);
+let gi=0,clueN=1;
+const cluesEl=document.getElementById("clues"),optsEl=document.getElementById("guessOptions"),gf=document.getElementById("guessFeedback");
+function renderGuess(){
+  const g=guesses[gi];
+  document.getElementById("guessCounter").textContent=`Concepto ${gi+1} de ${guesses.length}`;
+  cluesEl.innerHTML="";
+  for(let k=0;k<clueN;k++){const d=document.createElement("div");d.className="clue";d.textContent=`Pista ${k+1}: ${g.c[k]}`;cluesEl.appendChild(d)}
+  document.getElementById("moreClue").disabled=clueN>=g.c.length;
+  const distract=[...allGuessWords].filter(x=>x!==g.a).sort(()=>rnd()-.5).slice(0,2);
+  const options=[g.a,...distract].sort(()=>rnd()-.5);
+  optsEl.innerHTML="";
+  options.forEach(o=>{
+    const b=document.createElement("button");b.className="option";b.textContent=o;
+    b.addEventListener("click",()=>{
+      if(o===g.a){
+        b.classList.add("correct");gf.className="feedback ok show";gf.textContent=`✓ Correcto: ${g.a}.`;
+        [...optsEl.children].forEach(x=>x.disabled=true);
+        setTimeout(()=>{gi++;clueN=1;gf.className="feedback";if(gi===guesses.length){markComplete(7);optsEl.innerHTML="";cluesEl.innerHTML="<strong>¡Actividad completada!</strong>";document.getElementById("moreClue").disabled=true}else renderGuess()},700);
+      }else{b.classList.add("wrong");b.disabled=true;gf.className="feedback bad show";gf.textContent="No es ese concepto. Usa otra pista o prueba nuevamente."}
+    });optsEl.appendChild(b)
+  });
+}
+document.getElementById("moreClue").addEventListener("click",()=>{if(clueN<3){clueN++;renderGuess()}});
+renderGuess();
+
+/* 9. Timed quiz */
+const quiz=[
+  {q:"¿Cuál es el principal aporte de las TIC y la IA a la toma de decisiones?",o:["Sustituir el criterio humano","Aportar datos y automatizar tareas para apoyar decisiones","Eliminar la necesidad de capacitación","Aumentar el control algorítmico"],a:1,f:"Las TIC apoyan decisiones más informadas, pero no sustituyen el criterio humano."},
+  {q:"¿Qué caracteriza a una estructura plástica en el trabajo?",o:["Rigidez jerárquica","Flexibilidad interna para reformularse rápidamente","Control permanente por cámara","Eliminación del trabajo colaborativo"],a:1,f:"Las estructuras plásticas favorecen adaptación, flexibilidad y cooperación."},
+  {q:"¿Qué capacidad sello se observa cuando una persona organiza autónomamente tiempos y prioridades?",o:["Autogestión para la mejora continua y la calidad","Flexibilidad e innovación","Pensamiento crítico","Resolución de problemas"],a:0,f:"La autogestión se expresa en organización autónoma del tiempo, prioridades y recursos."},
+  {q:"¿Por qué son relevantes las habilidades relacionales en entornos de automatización creciente?",o:["Porque reemplazan las capacidades técnicas","Porque favorecen cooperación, confianza y resolución de problemas complejos","Porque reducen toda interacción humana","Porque hacen innecesaria la comunicación"],a:1,f:"El material destaca las habilidades relacionales como clave para resolver problemas en colaboración."},
+  {q:"¿Qué significa gestionar la información y el conocimiento?",o:["Acumular la mayor cantidad de datos posible","Transformar datos en saber útil para la acción","Compartir toda información sin filtrar","Depender únicamente de algoritmos"],a:1,f:"Gestionar conocimiento implica seleccionar, contextualizar y aplicar información pertinente."}
+];
+let qi=0,qScore=0,timer=null,time=20,answered=false;
+document.getElementById("startQuiz").addEventListener("click",()=>{
+  document.getElementById("quizStart").style.display="none";document.getElementById("quizArea").style.display="block";qi=0;qScore=0;renderQuiz();
+});
+function renderQuiz(){
+  clearInterval(timer);answered=false;time=20;
+  document.getElementById("quizCount").textContent=`Pregunta ${qi+1} de ${quiz.length}`;
+  document.getElementById("quizQuestion").textContent=quiz[qi].q;
+  document.getElementById("timeLeft").textContent=time;
+  document.getElementById("timerBar").style.width="100%";
+  const qo=document.getElementById("quizOptions");qo.innerHTML="";
+  quiz[qi].o.forEach((o,i)=>{
+    const b=document.createElement("button");b.className="option";b.textContent=o;b.addEventListener("click",()=>answerQuiz(i,b));qo.appendChild(b)
+  });
+  const f=document.getElementById("quizFeedback");f.className="feedback";f.textContent="";
+  timer=setInterval(()=>{
+    time--;document.getElementById("timeLeft").textContent=time;document.getElementById("timerBar").style.width=(time/20*100)+"%";
+    if(time<=0){clearInterval(timer);answerQuiz(-1,null)}
+  },1000);
+}
+function answerQuiz(choice,btn){
+  if(answered)return;answered=true;clearInterval(timer);
+  const q=quiz[qi],f=document.getElementById("quizFeedback"),buttons=[...document.getElementById("quizOptions").children];
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct")});
+  if(choice===q.a){qScore++;f.className="feedback ok show";f.textContent="✓ "+q.f}
+  else{if(btn)btn.classList.add("wrong");f.className="feedback bad show";f.textContent=(choice===-1?"⏱ Tiempo agotado. ":"✗ ")+q.f}
+  setTimeout(()=>{
+    qi++;
+    if(qi<quiz.length)renderQuiz();
+    else{
+      document.getElementById("quizArea").style.display="none";
+      const d=document.getElementById("done8");d.textContent=`✓ Quiz finalizado: ${qScore} de ${quiz.length} respuestas correctas.`;markComplete(8);
+    }
+  },1450);
+}
+
+updateUI();
+</script>
+</body>
+</html>
